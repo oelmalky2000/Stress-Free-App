@@ -14,34 +14,35 @@ setInterval(() => {
 
 // Breathing Circle 4-7-8
 const circle = document.getElementById('circle');
-const phases = [
-  { text: 'Inhale', duration: 4000, scale: 1.5 },
-  { text: 'Hold', duration: 7000, scale: 1.5 },
-  { text: 'Exhale', duration: 8000, scale: 1 }
-];
-let phaseIndex = 0;
-function nextPhase() {
-  const phase = phases[phaseIndex];
-  circle.textContent = phase.text;
-  circle.style.transform = `scale(${phase.scale})`;
-  setTimeout(() => {
-    phaseIndex = (phaseIndex + 1) % phases.length;
-    nextPhase();
-  }, phase.duration);
-}
-nextPhase();
 
-// Calm Sound
-const calmSound = document.getElementById('calmSound');
-let soundOn = false;
-function toggleSound() {
-  if (soundOn) { calmSound.pause(); soundOn = false; }
-  else { calmSound.play(); soundOn = true; }
+const inhaleTime = 4000;
+const holdTime = 7000;
+const exhaleTime = 8000;
+
+async function breathe() {
+  while (true) {
+
+    // INHALE (expand over 4 seconds)
+    circle.textContent = "Inhale";
+    circle.style.transition = `transform ${inhaleTime}ms ease-in-out`;
+    circle.style.transform = "scale(1.6)";
+    await sleep(inhaleTime);
+
+    // HOLD (no movement)
+    circle.textContent = "Hold";
+    circle.style.transition = "none";
+    await sleep(holdTime);
+
+    // EXHALE (shrink over 8 seconds)
+    circle.textContent = "Exhale";
+    circle.style.transition = `transform ${exhaleTime}ms ease-in-out`;
+    circle.style.transform = "scale(1)";
+    await sleep(exhaleTime);
+  }
 }
 
-// Register service worker for offline
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('service-worker.js')
-    .then(() => console.log('Service Worker registered!'))
-    .catch(err => console.log('Service Worker failed:', err));
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
+
+breathe();
